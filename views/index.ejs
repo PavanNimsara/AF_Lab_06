@@ -1,0 +1,74 @@
+<%
+  // Inline the layout since EJS doesn't support extends natively
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="SocialApp – Browse all community posts"/>
+  <title>Home – SocialApp</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"><span class="logo">&#128172;</span> SocialApp</div>
+    <div class="nav-links">
+      <a href="/" class="nav-link active">Home</a>
+      <a href="/login" class="nav-link">Login / Register</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Community Posts</h1>
+      <p class="subtitle">Explore what people are sharing</p>
+    </div>
+
+    <% if (posts.length === 0) { %>
+      <div class="empty-state">
+        <span class="empty-icon">&#128196;</span>
+        <p>No posts yet. Be the first to share!</p>
+      </div>
+    <% } else { %>
+      <div class="posts-grid">
+        <% posts.forEach(post => { %>
+          <article class="post-card">
+            <% if (post.imageUrl) { %>
+              <div class="post-image-wrapper">
+                <img src="<%= post.imageUrl %>" alt="Post image" class="post-image"/>
+              </div>
+            <% } %>
+            <div class="post-body">
+              <h2 class="post-title">
+                <a href="/posts/<%= post.id %>"><%= post.title %></a>
+              </h2>
+              <p class="post-excerpt"><%= post.content.substring(0, 120) %><%= post.content.length > 120 ? '...' : '' %></p>
+              <div class="post-meta">
+                <span class="author">&#128100; <%= post.author %></span>
+                <span class="date">&#128197; <%= new Date(post.createdAt).toLocaleDateString() %></span>
+              </div>
+              <a href="/posts/<%= post.id %>" class="btn btn-outline">Read More</a>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <% if (pagination.hasPrevPage) { %>
+          <a href="/?page=<%= pagination.page - 1 %>&limit=<%= pagination.limit %>" class="btn btn-outline">&#8592; Prev</a>
+        <% } %>
+        <span class="page-info">Page <%= pagination.page %> of <%= pagination.totalPages %></span>
+        <% if (pagination.hasNextPage) { %>
+          <a href="/?page=<%= pagination.page + 1 %>&limit=<%= pagination.limit %>" class="btn btn-outline">Next &#8594;</a>
+        <% } %>
+      </div>
+    <% } %>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2024 SocialApp &middot; Built with Express.js &amp; EJS</p>
+  </footer>
+</body>
+</html>

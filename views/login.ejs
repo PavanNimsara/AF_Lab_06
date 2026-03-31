@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Login or Register – SocialApp"/>
+  <title>Login / Register – SocialApp</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"><span class="logo">&#128172;</span> SocialApp</div>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/login" class="nav-link active">Login / Register</a>
+    </div>
+  </nav>
+
+  <main class="container auth-container">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="loginTab" onclick="showTab('login')">Login</button>
+      <button class="auth-tab" id="registerTab" onclick="showTab('register')">Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <div class="auth-form" id="loginForm">
+      <h1>Welcome Back</h1>
+      <p class="subtitle">Login to your account to share posts</p>
+
+      <div id="loginMessage" class="auth-message hidden"></div>
+
+      <div class="form-group">
+        <label for="loginUsername">Username</label>
+        <input type="text" id="loginUsername" placeholder="Enter your username" />
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" />
+      </div>
+      <button class="btn btn-primary full-width" onclick="handleLogin()">Login</button>
+
+      <div id="tokenDisplay" class="token-display hidden">
+        <p><strong>Your JWT Token</strong> (copy and use in Postman):</p>
+        <textarea id="tokenText" rows="4" readonly></textarea>
+      </div>
+    </div>
+
+    <!-- Register Form -->
+    <div class="auth-form hidden" id="registerForm">
+      <h1>Create Account</h1>
+      <p class="subtitle">Join SocialApp and start sharing</p>
+
+      <div id="registerMessage" class="auth-message hidden"></div>
+
+      <div class="form-group">
+        <label for="regUsername">Username</label>
+        <input type="text" id="regUsername" placeholder="Choose a username" />
+      </div>
+      <div class="form-group">
+        <label for="regPassword">Password</label>
+        <input type="password" id="regPassword" placeholder="Choose a password" />
+      </div>
+      <button class="btn btn-primary full-width" onclick="handleRegister()">Register</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2024 SocialApp &middot; Built with Express.js &amp; EJS</p>
+  </footer>
+
+  <script>
+    function showTab(tab) {
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+      document.getElementById('registerTab').classList.toggle('active', tab === 'register');
+    }
+
+    async function handleLogin() {
+      const username = document.getElementById('loginUsername').value;
+      const password = document.getElementById('loginPassword').value;
+      const msg = document.getElementById('loginMessage');
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          msg.className = 'auth-message success';
+          msg.textContent = '✅ ' + data.message;
+          document.getElementById('tokenDisplay').classList.remove('hidden');
+          document.getElementById('tokenText').value = data.token;
+          localStorage.setItem('token', data.token);
+        } else {
+          msg.className = 'auth-message error';
+          msg.textContent = '❌ ' + data.message;
+        }
+      } catch (e) {
+        msg.className = 'auth-message error';
+        msg.textContent = '❌ Network error.';
+      }
+    }
+
+    async function handleRegister() {
+      const username = document.getElementById('regUsername').value;
+      const password = document.getElementById('regPassword').value;
+      const msg = document.getElementById('registerMessage');
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          msg.className = 'auth-message success';
+          msg.textContent = '✅ ' + data.message + ' You can now login!';
+          setTimeout(() => showTab('login'), 1500);
+        } else {
+          msg.className = 'auth-message error';
+          msg.textContent = '❌ ' + data.message;
+        }
+      } catch (e) {
+        msg.className = 'auth-message error';
+        msg.textContent = '❌ Network error.';
+      }
+    }
+  </script>
+</body>
+</html>
